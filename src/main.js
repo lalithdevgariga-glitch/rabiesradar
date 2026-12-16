@@ -1,60 +1,96 @@
 import './style.css'
-import heroImg from './assets/hero.png'
-import javascriptLogo from './assets/javascript.svg'
-import viteLogo from './assets/vite.svg'
-import { setupCounter } from './counter.js'
+import { supabase } from './supabase.js'
 
-document.querySelector('#app').innerHTML = `
-<section id="center">
-  <div class="hero">
-    <img src="${heroImg}" class="base" width="170" height="179">
-    <img src="${javascriptLogo}" class="framework" alt="JavaScript logo"/>
-    <img src="${viteLogo}" class="vite" alt="Vite logo" />
-  </div>
-  <div>
-    <h1>Get started</h1>
-    <p>Edit <code>src/main.js</code> and save to test <code>HMR</code></p>
-  </div>
-  <button id="counter" type="button" class="counter"></button>
-</section>
+// Grab the parts of the page we need
+const form = document.querySelector('#report-form')
+const photoInput = document.querySelector('#photo')
+const preview = document.querySelector('#preview')
+const gpsBtn = document.querySelector('#gps-btn')
+const gpsStatus = document.querySelector('#gps-status')
+const submitBtn = document.querySelector('#submit-btn')
+const message = document.querySelector('#message')
 
-<div class="ticks"></div>
+const SIGNS = ['wound', 'limping', 'very_thin', 'drooling', 'aggressive', 'staggering']
+let coords = null // the location, once we have it
 
-<section id="next-steps">
-  <div id="docs">
-    <svg class="icon" role="presentation" aria-hidden="true"><use href="/icons.svg#documentation-icon"></use></svg>
-    <h2>Documentation</h2>
-    <p>Your questions, answered</p>
-    <ul>
-      <li>
-        <a href="https://vite.dev/" target="_blank">
-          <img class="logo" src="${viteLogo}" alt="" />
-          Explore Vite
-        </a>
-      </li>
-      <li>
-        <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript" target="_blank">
-          <img class="button-icon" src="${javascriptLogo}" alt="">
-          Learn more
-        </a>
-      </li>
-    </ul>
-  </div>
-  <div id="social">
-    <svg class="icon" role="presentation" aria-hidden="true"><use href="/icons.svg#social-icon"></use></svg>
-    <h2>Connect with us</h2>
-    <p>Join the Vite community</p>
-    <ul>
-      <li><a href="https://github.com/vitejs/vite" target="_blank"><svg class="button-icon" role="presentation" aria-hidden="true"><use href="/icons.svg#github-icon"></use></svg>GitHub</a></li>
-      <li><a href="https://chat.vite.dev/" target="_blank"><svg class="button-icon" role="presentation" aria-hidden="true"><use href="/icons.svg#discord-icon"></use></svg>Discord</a></li>
-      <li><a href="https://x.com/vite_js" target="_blank"><svg class="button-icon" role="presentation" aria-hidden="true"><use href="/icons.svg#x-icon"></use></svg>X.com</a></li>
-      <li><a href="https://bsky.app/profile/vite.dev" target="_blank"><svg class="button-icon" role="presentation" aria-hidden="true"><use href="/icons.svg#bluesky-icon"></use></svg>Bluesky</a></li>
-    </ul>
-  </div>
-</section>
+// Show the photo on the page after it is chosen
+photoInput.addEventListener('change', () => {
+  const file = photoInput.files[0]
+  if (!file) return
+  preview.src = URL.createObjectURL(file)
+  preview.hidden = false
+})
 
-<div class="ticks"></div>
-<section id="spacer"></section>
-`
+// Ask the phone for its location
+gpsBtn.addEventListener('click', () => {
+  gpsStatus.textContent = 'Finding you...'
+  navigator.geolocation.getCurrentPosition(
+    (pos) => {
+      coords = { lat: pos.coords.latitude, lng: pos.coords.longitude }
+      gpsStatus.textContent = `Got it ✅ (accurate to about ${Math.round(pos.coords.accuracy)} m)`
+    },
+    (err) => {
+      gpsStatus.textContent = 'Could not get location: ' + err.message
+    },
+    { enableHighAccuracy: true, timeout: 15000 }
+  )
+})
 
-setupCounter(document.querySelector('#counter'))
+// Make the photo smaller (max 1280 px wide) and turn it into a JPEG.
+// This keeps uploads fast and also removes hidden location data from the file.
+async function shrinkPhoto(file) {
+  const img = await createImageBitmap(file)
+  const scale = Math.min(1, 1280 / Math.max(img.width, img.height))
+  const canvas = document.createElement('canvas')
+  canvas.width = Math.round(img.width * scale)
+  canvas.height = Math.round(img.height * scale)
+  canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height)
+  return new Promise((resolve) => canvas.toBlob(resolve, 'image/jpeg', 0.8))
+}
+
+// When "Send report" is pressed
+form.addEventListener('submit', async (event) => {
+  event.preventDefault() // stop the page from reloading
+
+  if (!coords) {
+    message.textContent = 'Please tap "Get my location" first.'
+    return
+  }
+
+  submitBtn.disabled = true
+  message.textContent = 'Sending...'
+
+  try {
+    // 1. Upload the photo to the dog-photos folder
+    const photo = await shrinkPhoto(photoInput.files[0])
+    const photoPath = `${crypto.randomUUID()}.jpg`
+    const upload = await supabase.storage
+      .from('dog-photos')
+      .upload(photoPath, photo, { contentType: 'image/jpeg' })
+    if (upload.error) throw upload.error
+
+    // 2. Save the report row (the database works out the urgency itself)
+    const report = {
+      lat: coords.lat,
+      lng: coords.lng,
+      photo_path: photoPath,
+      notes: document.querySelector('#notes').value.trim() || null,
+    }
+    for (const sign of SIGNS) {
+      report[sign] = form.elements[sign].checked
+    }
+    const insert = await supabase.from('reports').insert(report)
+    if (insert.error) throw insert.error
+
+    // 3. Clear the form for the next report
+    message.textContent = 'Thank you! Report saved 🐾'
+    form.reset()
+    preview.hidden = true
+    coords = null
+    gpsStatus.textContent = 'Location not set yet'
+  } catch (error) {
+    message.textContent = 'Something went wrong: ' + error.message
+  } finally {
+    submitBtn.disabled = false
+  }
+})
