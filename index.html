@@ -2,12 +2,43 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>rabiesradar</title>
+    <title>RabiesRadar</title>
   </head>
   <body>
-    <div id="app"></div>
+    <main>
+      <h1>🐶 RabiesRadar</h1>
+      <p class="safety">Report a stray dog that needs help. Stay a few metres away. Don't touch or feed it.</p>
+
+      <form id="report-form">
+        <label class="step">1. Photo of the dog
+          <input type="file" id="photo" accept="image/*" capture="environment" required />
+        </label>
+        <img id="preview" alt="Your photo" hidden />
+
+        <div class="step">
+          <button type="button" id="gps-btn">2. Get my location</button>
+          <p id="gps-status">Location not set yet</p>
+        </div>
+
+        <fieldset class="step">
+          <legend>3. What do you see? (tick all that apply)</legend>
+          <label><input type="checkbox" name="wound" /> Wound or bleeding</label>
+          <label><input type="checkbox" name="limping" /> Limping</label>
+          <label><input type="checkbox" name="very_thin" /> Very thin</label>
+          <label><input type="checkbox" name="drooling" /> Drooling or foaming</label>
+          <label><input type="checkbox" name="aggressive" /> Aggressive or biting at things</label>
+          <label><input type="checkbox" name="staggering" /> Staggering or wobbly</label>
+        </fieldset>
+
+        <label class="step">Notes (optional)
+          <textarea id="notes" maxlength="500" rows="3"></textarea>
+        </label>
+
+        <button type="submit" id="submit-btn">Send report</button>
+        <p id="message"></p>
+      </form>
+    </main>
     <script type="module" src="/src/main.js"></script>
   </body>
 </html>
