@@ -1,0 +1,23 @@
+# Supabase pauses free projects after about a week with no activity.
+# This runs once a day and reads one report, so the database stays awake
+# while judges are looking at the project.
+name: Keep Supabase awake
+
+on:
+  schedule:
+    - cron: '30 3 * * *' # every day at 09:00 IST
+  workflow_dispatch: # lets you run it by hand from the Actions tab
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Read one report from Supabase
+        env:
+          # These are the same public values the website uses.
+          SUPABASE_URL: https://dmeuoelbxrcikmrnqdjb.supabase.co
+          SUPABASE_PUBLISHABLE_KEY: sb_publishable_8YmMCdeAdcGgVTyaEZiKww_-2bvLO9m
+        run: |
+          curl --fail --silent --show-error \
+            "$SUPABASE_URL/rest/v1/reports?select=id&limit=1" \
+            -H "apikey: $SUPABASE_PUBLISHABLE_KEY"

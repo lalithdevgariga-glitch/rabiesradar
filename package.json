@@ -12,6 +12,10 @@
     "vite": "^8.4.0"
   },
   "dependencies": {
-    "@supabase/supabase-js": "^2.120.1"
+    "@supabase/supabase-js": "^2.120.1",
+    "@turf/clusters-dbscan": "^7.5.1",
+    "@turf/distance": "^7.5.1",
+    "@turf/helpers": "^7.5.1",
+    "leaflet": "^1.9.4"
   }
 }
