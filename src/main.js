@@ -9,6 +9,13 @@ const gpsBtn = document.querySelector('#gps-btn')
 const gpsStatus = document.querySelector('#gps-status')
 const submitBtn = document.querySelector('#submit-btn')
 const message = document.querySelector('#message')
+const photoPrompt = document.querySelector('#photo-prompt')
+
+// Show a message under the Send button. kind is 'success', 'error' or ''
+function showMessage(text, kind = '') {
+  message.textContent = text
+  message.className = `message ${kind}`
+}
 
 const SIGNS = ['wound', 'limping', 'very_thin', 'drooling', 'aggressive', 'staggering']
 let coords = null // the location, once we have it
@@ -19,18 +26,22 @@ photoInput.addEventListener('change', () => {
   if (!file) return
   preview.src = URL.createObjectURL(file)
   preview.hidden = false
+  photoPrompt.hidden = true
 })
 
 // Ask the phone for its location
 gpsBtn.addEventListener('click', () => {
   gpsStatus.textContent = 'Finding you...'
+  gpsStatus.className = 'status'
   navigator.geolocation.getCurrentPosition(
     (pos) => {
       coords = { lat: pos.coords.latitude, lng: pos.coords.longitude }
-      gpsStatus.textContent = `Got it ✅ (accurate to about ${Math.round(pos.coords.accuracy)} m)`
+      gpsStatus.textContent = `✅ Location found (accurate to about ${Math.round(pos.coords.accuracy)} m)`
+      gpsStatus.className = 'status ok'
     },
     (err) => {
       gpsStatus.textContent = 'Could not get location: ' + err.message
+      gpsStatus.className = 'status bad'
     },
     { enableHighAccuracy: true, timeout: 15000 }
   )
@@ -52,13 +63,17 @@ async function shrinkPhoto(file) {
 form.addEventListener('submit', async (event) => {
   event.preventDefault() // stop the page from reloading
 
+  if (!photoInput.files[0]) {
+    showMessage('Please add a photo of the dog first.', 'error')
+    return
+  }
   if (!coords) {
-    message.textContent = 'Please tap "Get my location" first.'
+    showMessage('Please tap "Use my location" first.', 'error')
     return
   }
 
   submitBtn.disabled = true
-  message.textContent = 'Sending...'
+  showMessage('Sending...')
 
   try {
     // 1. Upload the photo to the dog-photos folder
@@ -83,13 +98,15 @@ form.addEventListener('submit', async (event) => {
     if (insert.error) throw insert.error
 
     // 3. Clear the form for the next report
-    message.textContent = 'Thank you! Report saved 🐾'
+    showMessage('Thank you! Your report is saved 🐾', 'success')
     form.reset()
     preview.hidden = true
+    photoPrompt.hidden = false
     coords = null
     gpsStatus.textContent = 'Location not set yet'
+    gpsStatus.className = 'status'
   } catch (error) {
-    message.textContent = 'Something went wrong: ' + error.message
+    showMessage('Something went wrong: ' + error.message, 'error')
   } finally {
     submitBtn.disabled = false
   }

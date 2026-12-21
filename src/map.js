@@ -8,6 +8,11 @@ const status = document.querySelector('#map-status')
 const urgentList = document.querySelector('#urgent-list')
 const hotspotList = document.querySelector('#hotspot-list')
 
+// The three numbers at the top of the dashboard
+function setStat(id, value) {
+  document.querySelector(id).textContent = value
+}
+
 // Labels for the 6 checklist signs
 const SIGN_LABELS = {
   wound: 'Wound or bleeding',
@@ -63,7 +68,9 @@ function popupFor(report) {
     box.append(img)
   }
 
-  const title = document.createElement('strong')
+  const title = document.createElement('span')
+  title.className = 'pill'
+  title.style.background = colourFor(report.urgency)
   title.textContent = `Urgency ${report.urgency}`
   box.append(title)
 
@@ -128,6 +135,7 @@ function showUrgentList(reports, pinsById) {
 // 4. Hotspots: rings on the map and a ranked list
 function showHotspots(reports) {
   const hotspots = findHotspots(reports)
+  setStat('#stat-hotspots', hotspots.length)
 
   hotspotList.replaceChildren()
   if (hotspots.length === 0) {
@@ -169,8 +177,15 @@ async function loadReports() {
     return
   }
 
-  status.textContent = `${reports.length} report(s)`
-  if (reports.length === 0) return
+  status.textContent = `${reports.length} report(s) on the map`
+  setStat('#stat-total', reports.length)
+  setStat('#stat-urgent', reports.filter((r) => r.urgency >= 6).length)
+  if (reports.length === 0) {
+    setStat('#stat-hotspots', 0)
+    urgentList.textContent = 'No reports yet.'
+    hotspotList.textContent = 'No hotspots yet.'
+    return
+  }
 
   const pinsById = new Map()
   const pins = reports.map((report) => {

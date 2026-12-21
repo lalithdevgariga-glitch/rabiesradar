@@ -3,42 +3,73 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>RabiesRadar</title>
+    <meta name="theme-color" content="#0f766e" />
+    <title>RabiesRadar – Report a stray dog</title>
   </head>
   <body>
-    <main>
-      <h1>🐶 RabiesRadar</h1>
-      <p><a href="/map.html">🗺️ See the map and NGO dashboard</a></p>
-      <p class="safety">Report a stray dog that needs help. Stay a few metres away. Don't touch or feed it.</p>
+    <header class="topbar">
+      <a class="brand" href="/"><span class="brand-icon">🐾</span> RabiesRadar</a>
+      <a class="nav-link" href="/map.html">NGO dashboard →</a>
+    </header>
 
-      <form id="report-form">
-        <label class="step">1. Photo of the dog
-          <input type="file" id="photo" accept="image/*" capture="environment" required />
-        </label>
-        <img id="preview" alt="Your photo" hidden />
+    <main class="container">
+      <section class="hero">
+        <h1>Spotted a stray dog that needs help?</h1>
+        <p>Report it in 30 seconds. NGOs use these reports to decide where to run rabies vaccination drives.</p>
+      </section>
 
+      <div class="safety">
+        <strong>⚠️ Stay safe:</strong> keep a few metres away. Don't touch or feed the dog.
+      </div>
+
+      <form id="report-form" class="card" novalidate>
+        <!-- Step 1: photo -->
         <div class="step">
-          <button type="button" id="gps-btn">2. Get my location</button>
-          <p id="gps-status">Location not set yet</p>
+          <div class="step-head"><span class="num">1</span> Photo of the dog</div>
+          <label class="photo-drop" for="photo">
+            <input type="file" id="photo" accept="image/*" capture="environment" class="visually-hidden" />
+            <img id="preview" alt="Your photo" hidden />
+            <span id="photo-prompt" class="photo-prompt">
+              <span class="photo-icon">📷</span>
+              <span>Tap to take or choose a photo</span>
+            </span>
+          </label>
         </div>
 
+        <!-- Step 2: location -->
+        <div class="step">
+          <div class="step-head"><span class="num">2</span> Where is the dog?</div>
+          <button type="button" id="gps-btn" class="btn btn-secondary">📍 Use my location</button>
+          <p id="gps-status" class="status">Location not set yet</p>
+        </div>
+
+        <!-- Step 3: checklist -->
         <fieldset class="step">
-          <legend>3. What do you see? (tick all that apply)</legend>
-          <label><input type="checkbox" name="wound" /> Wound or bleeding</label>
-          <label><input type="checkbox" name="limping" /> Limping</label>
-          <label><input type="checkbox" name="very_thin" /> Very thin</label>
-          <label><input type="checkbox" name="drooling" /> Drooling or foaming</label>
-          <label><input type="checkbox" name="aggressive" /> Aggressive or biting at things</label>
-          <label><input type="checkbox" name="staggering" /> Staggering or wobbly</label>
+          <legend class="step-head"><span class="num">3</span> What do you see?</legend>
+          <p class="hint">Tick all that apply. Signs marked <span class="tag">rabies sign</span> count most.</p>
+          <div class="chips">
+            <label class="chip"><input type="checkbox" name="drooling" /><span>🤤 Drooling or foaming <em class="tag">rabies sign</em></span></label>
+            <label class="chip"><input type="checkbox" name="staggering" /><span>🌀 Staggering or wobbly <em class="tag">rabies sign</em></span></label>
+            <label class="chip"><input type="checkbox" name="aggressive" /><span>😠 Aggressive or biting at things <em class="tag">rabies sign</em></span></label>
+            <label class="chip"><input type="checkbox" name="wound" /><span>🩸 Wound or bleeding</span></label>
+            <label class="chip"><input type="checkbox" name="limping" /><span>🦮 Limping</span></label>
+            <label class="chip"><input type="checkbox" name="very_thin" /><span>🦴 Very thin</span></label>
+          </div>
         </fieldset>
 
-        <label class="step">Notes (optional)
-          <textarea id="notes" maxlength="500" rows="3"></textarea>
-        </label>
+        <!-- Step 4: notes -->
+        <div class="step">
+          <label class="step-head" for="notes"><span class="num">4</span> Notes <span class="optional">(optional)</span></label>
+          <textarea id="notes" maxlength="500" rows="3" placeholder="e.g. near the bus stop on Road No. 12, has a collar"></textarea>
+        </div>
 
-        <button type="submit" id="submit-btn">Send report</button>
-        <p id="message"></p>
+        <button type="submit" id="submit-btn" class="btn btn-primary">Send report</button>
+        <p id="message" class="message" role="status"></p>
       </form>
+
+      <p class="footer-note">
+        If you are bitten or scratched, wash the wound with soap and running water for 15 minutes and go to a hospital the same day.
+      </p>
     </main>
     <script type="module" src="/src/main.js"></script>
   </body>

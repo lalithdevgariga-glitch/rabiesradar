@@ -3,38 +3,51 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#0f766e" />
     <title>RabiesRadar – NGO dashboard</title>
   </head>
   <body class="dashboard">
-    <header class="map-header">
-      <h1>🐶 RabiesRadar dashboard</h1>
-      <a href="/">+ Report a dog</a>
+    <header class="topbar">
+      <a class="brand" href="/"><span class="brand-icon">🐾</span> RabiesRadar <span class="badge">NGO dashboard</span></a>
+      <a class="btn btn-small" href="/">+ Report a dog</a>
     </header>
-    <p id="map-status">Loading reports...</p>
-    <div class="legend">
-      <span><i class="dot red"></i> Urgent (6+)</span>
-      <span><i class="dot orange"></i> Watch (3–5)</span>
-      <span><i class="dot green"></i> Low (0–2)</span>
-      <span><i class="ring"></i> Hotspot</span>
-    </div>
 
-    <div class="layout">
-      <div id="map"></div>
+    <main class="dash">
+      <div class="stats">
+        <div class="stat"><span class="stat-value" id="stat-total">–</span><span class="stat-label">Reports</span></div>
+        <div class="stat urgent"><span class="stat-value" id="stat-urgent">–</span><span class="stat-label">Urgent (6+)</span></div>
+        <div class="stat hotspot"><span class="stat-value" id="stat-hotspots">–</span><span class="stat-label">Hotspots</span></div>
+      </div>
 
-      <aside class="panel">
-        <section>
-          <h2>🚨 Urgent list</h2>
-          <p class="hint">Dogs with possible rabies signs or injuries, most urgent first. Tap one to find it on the map.</p>
-          <ol id="urgent-list"></ol>
-        </section>
+      <div class="layout">
+        <div class="map-card card">
+          <div class="map-top">
+            <p id="map-status" class="status">Loading reports...</p>
+            <div class="legend">
+              <span><i class="dot red"></i> Urgent 6+</span>
+              <span><i class="dot orange"></i> Watch 3–5</span>
+              <span><i class="dot green"></i> Low 0–2</span>
+              <span><i class="ring"></i> Hotspot</span>
+            </div>
+          </div>
+          <div id="map"></div>
+        </div>
 
-        <section>
-          <h2>📍 Hotspots</h2>
-          <p class="hint">Areas with 3 or more reports within 500 m of each other, ranked by total urgency. These are the best places for the next vaccination drive.</p>
-          <ol id="hotspot-list"></ol>
-        </section>
-      </aside>
-    </div>
+        <aside class="panel">
+          <section class="card">
+            <h2>🚨 Urgent list</h2>
+            <p class="hint">Possible rabies signs or injuries, most urgent first. Tap one to find it on the map.</p>
+            <ol id="urgent-list" class="list"></ol>
+          </section>
+
+          <section class="card">
+            <h2>📍 Hotspots</h2>
+            <p class="hint">3 or more reports within 500 m, ranked by total urgency. The best places for the next vaccination drive.</p>
+            <ol id="hotspot-list" class="list"></ol>
+          </section>
+        </aside>
+      </div>
+    </main>
     <script type="module" src="/src/map.js"></script>
   </body>
 </html>
