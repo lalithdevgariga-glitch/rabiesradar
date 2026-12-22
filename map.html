@@ -3,20 +3,25 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="theme-color" content="#0f766e" />
+    <meta name="theme-color" content="#1f4d3a" />
     <title>RabiesRadar – NGO dashboard</title>
   </head>
   <body class="dashboard">
-    <header class="topbar">
-      <a class="brand" href="/"><span class="brand-icon">🐾</span> RabiesRadar <span class="badge">NGO dashboard</span></a>
-      <a class="btn btn-small" href="/">+ Report a dog</a>
+    <header class="nav">
+      <a class="brand" href="/"><span class="brand-mark">🐾</span> RabiesRadar <span class="badge">NGO dashboard</span></a>
+      <a class="pill-btn pill-small" href="/#report">+ Report a dog</a>
     </header>
 
     <main class="dash">
+      <div class="dash-title">
+        <h1>Where the dogs need you</h1>
+        <p>Every report from the public, scored by urgency. Use the hotspots to plan your next vaccination drive.</p>
+      </div>
+
       <div class="stats">
-        <div class="stat"><span class="stat-value" id="stat-total">–</span><span class="stat-label">Reports</span></div>
-        <div class="stat urgent"><span class="stat-value" id="stat-urgent">–</span><span class="stat-label">Urgent (6+)</span></div>
-        <div class="stat hotspot"><span class="stat-value" id="stat-hotspots">–</span><span class="stat-label">Hotspots</span></div>
+        <div class="stat"><span class="stat-icon">🐕</span><div><span class="stat-value" id="stat-total">–</span><span class="stat-label">Reports</span></div></div>
+        <div class="stat urgent"><span class="stat-icon">🚨</span><div><span class="stat-value" id="stat-urgent">–</span><span class="stat-label">Urgent (6+)</span></div></div>
+        <div class="stat hotspot"><span class="stat-icon">📍</span><div><span class="stat-value" id="stat-hotspots">–</span><span class="stat-label">Hotspots</span></div></div>
       </div>
 
       <div class="layout">

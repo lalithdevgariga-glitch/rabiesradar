@@ -1,5 +1,8 @@
+import '@fontsource-variable/fraunces'
+import '@fontsource-variable/inter'
 import './style.css'
 import { supabase } from './supabase.js'
+import { findHotspots } from './hotspots.js'
 
 // Grab the parts of the page we need
 const form = document.querySelector('#report-form')
@@ -99,6 +102,7 @@ form.addEventListener('submit', async (event) => {
 
     // 3. Clear the form for the next report
     showMessage('Thank you! Your report is saved 🐾', 'success')
+    loadLiveStats()
     form.reset()
     preview.hidden = true
     photoPrompt.hidden = false
@@ -111,3 +115,16 @@ form.addEventListener('submit', async (event) => {
     submitBtn.disabled = false
   }
 })
+
+// ===== Live numbers at the top of the page =====
+async function loadLiveStats() {
+  const { data: reports, error } = await supabase
+    .from('reports')
+    .select('lat, lng, urgency')
+  if (error) return // the page still works without the numbers
+  document.querySelector('#live-total').textContent = reports.length
+  document.querySelector('#live-urgent').textContent = reports.filter((r) => r.urgency >= 6).length
+  document.querySelector('#live-hotspots').textContent = findHotspots(reports).length
+}
+
+loadLiveStats()

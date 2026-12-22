@@ -1,5 +1,7 @@
 import 'leaflet/dist/leaflet.css'
 import L from 'leaflet'
+import '@fontsource-variable/fraunces'
+import '@fontsource-variable/inter'
 import './style.css'
 import { supabase } from './supabase.js'
 import { findHotspots } from './hotspots.js'
@@ -34,9 +36,9 @@ L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
 
 // Pick a pin colour from the urgency score
 function colourFor(urgency) {
-  if (urgency >= 6) return '#dc2626' // red
-  if (urgency >= 3) return '#f97316' // orange
-  return '#16a34a' // green
+  if (urgency >= 6) return '#d64532' // red
+  if (urgency >= 3) return '#e8912d' // orange
+  return '#2f8a57' // green
 }
 
 function signsFor(report) {
@@ -146,7 +148,7 @@ function showHotspots(reports) {
   hotspots.forEach((spot, index) => {
     const ring = L.circle([spot.lat, spot.lng], {
       radius: spot.radiusMetres,
-      color: '#7c3aed',
+      color: '#7c5cd6',
       weight: 2,
       dashArray: '6 6',
       fillOpacity: 0.08,
@@ -158,7 +160,7 @@ function showHotspots(reports) {
       listItem(
         `#${index + 1}: ${spot.reports.length} reports, ${spot.urgentCount} urgent`,
         `Total urgency ${spot.totalUrgency}`,
-        '#7c3aed',
+        '#7c5cd6',
         () => map.flyToBounds(ring.getBounds(), { padding: [20, 20] })
       )
     )
