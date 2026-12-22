@@ -4,7 +4,7 @@
 
 Built for GenHacks 2026 (Healthcare & Environmental track).
 
-🔗 **Live app:** _add your Vercel link here_
+🔗 **Live app:** https://rabiesradar.vercel.app
 🎥 **Demo video:** _add your YouTube link here_
 
 ## The problem
