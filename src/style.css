@@ -30,6 +30,9 @@
 html {
   scroll-behavior: smooth;
 }
+section[id] {
+  scroll-margin-top: 70px;
+}
 body {
   margin: 0;
   font-family: var(--sans);
@@ -433,6 +436,71 @@ h2 em {
 .source {
   font-size: 12px;
   font-weight: 600;
+  color: var(--muted);
+}
+
+/* Common health problems */
+.center-block {
+  margin: 0 auto;
+  text-align: center;
+}
+.health-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 18px;
+  margin-top: 36px;
+}
+.health-card {
+  background: var(--white);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  padding: 22px;
+  transition: transform 0.15s;
+}
+.health-card:hover {
+  transform: translateY(-3px);
+}
+.health-top {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+.health-top h3 {
+  font-size: 20px;
+  margin: 0;
+}
+.health-emoji {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 46px;
+  height: 46px;
+  border-radius: 14px;
+  background: var(--green-soft);
+  font-size: 22px;
+}
+.health-card p {
+  margin: 0 0 10px;
+  font-size: 14px;
+  color: var(--muted);
+}
+.health-card p.health-label {
+  margin: 0 0 2px;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--coral);
+}
+.swipe-hint {
+  display: none;
+}
+.health-note {
+  margin: 24px auto 0;
+  max-width: 720px;
+  text-align: center;
+  font-size: 13px;
   color: var(--muted);
 }
 
@@ -863,6 +931,11 @@ textarea:focus {
 }
 
 /* ===== Bigger screens: dashboard side by side ===== */
+@media (min-width: 861px) and (max-width: 1100px) {
+  .health-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
 @media (min-width: 960px) {
   .layout {
     flex-direction: row;
@@ -903,6 +976,9 @@ textarea:focus {
   .facts-grid {
     grid-template-columns: 1fr;
   }
+  .health-grid {
+    grid-template-columns: 1fr 1fr;
+  }
   .report-section {
     grid-template-columns: 1fr;
     gap: 24px;
@@ -920,6 +996,28 @@ textarea:focus {
   }
 }
 @media (max-width: 520px) {
+  /* On phones the health cards become a sideways swipe row */
+  .health-grid {
+    display: flex;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    gap: 14px;
+    margin: 28px -5vw 0;
+    padding: 4px 5vw 18px;
+    scrollbar-width: none;
+  }
+  .swipe-hint {
+    display: block;
+    text-align: center;
+    margin: 16px 0 -16px;
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--coral);
+  }
+  .health-card {
+    flex: 0 0 82%;
+    scroll-snap-align: center;
+  }
   .chips {
     grid-template-columns: 1fr;
   }
